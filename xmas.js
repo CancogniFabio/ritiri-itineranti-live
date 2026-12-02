@@ -1,8 +1,8 @@
 /* Natale 2026: neve nell'hero, cappellini sui due omini del logo, countdown early bird.
-   Attivo dall'8 dicembre 2026 fino alla fine dell'early bird (31 dicembre 2026, 23:59 ora italiana).
+   Attivo dall'8 dicembre 2026 alle 01:00 ora di Lisbona (02:00 in Italia) fino alla fine dell'early bird (31 dicembre 2026, 23:59 ora italiana).
    Anteprima prima delle date: aggiungi ?xmas=1 all'indirizzo. */
 (function () {
-  var START = new Date('2026-12-08T00:00:00+00:00').getTime();
+  var START = new Date('2026-12-08T01:00:00+00:00').getTime();
   var END = new Date('2026-12-31T23:59:59+01:00').getTime();
   var preview = /[?&]xmas=1\b/.test(location.search);
   var now = Date.now();
