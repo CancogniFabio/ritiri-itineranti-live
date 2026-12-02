@@ -60,6 +60,6 @@ el.innerHTML='<p>'+t.bio+'</p><div class="fac-themes">'+t.themes.map(function(x)
 var art=el.closest('.teacher'),img=art.querySelector('img'),media=document.createElement('div');media.className='t-media';img.parentNode.insertBefore(media,img);media.appendChild(img);
 media.insertAdjacentHTML('beforeend','<div class="fac-links"><a href="https://www.instagram.com/'+t.ig+'/" rel="noopener" target="_blank">Instagram @'+t.ig+'</a>'+(t.site?'<a href="'+t.site+'" rel="noopener" target="_blank">'+t.site.replace(/^https?:\/\//,'')+'</a>':'')+'</div>');});
 </script>
-<script src="/xmas.js?v=1" defer></script>
+<script src="/xmas.js?v=2" defer></script>
 </body>
 </html>

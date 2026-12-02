@@ -21,6 +21,18 @@
     '.xmas-cd .xc-u strong{font-size:1.15rem;font-variant-numeric:tabular-nums;line-height:1.1}' +
     '.xmas-cd .xc-u small{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;opacity:.8}' +
     '.xmas-cd .xc-go{font-weight:700;color:var(--saffron,#E9A23B);white-space:nowrap}' +
+    '.xmas-dock{position:fixed;left:0;right:0;bottom:18px;margin:0 auto;width:max-content;max-width:calc(100% - 24px);z-index:61;display:flex;align-items:center;gap:4px;background:var(--ink,#23203B);color:#fff;border-radius:20px;padding:8px 8px 8px 16px;box-shadow:0 14px 36px rgba(24,21,42,.4);transform-origin:center;transition:bottom .3s}' +
+    '.xmas-dock[hidden]{display:none}' +
+    '.xmas-dock .xd-main{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;font-size:.92rem;line-height:1.25}' +
+    '.xmas-dock .xc-label{font-weight:700}.xmas-dock .xc-label b{color:var(--saffron,#E9A23B)}' +
+    '.xmas-dock .xc-time{display:inline-flex;gap:5px}' +
+    '.xmas-dock .xc-u{display:inline-flex;flex-direction:column;align-items:center;min-width:38px;background:rgba(255,253,248,.14);border-radius:9px;padding:4px 5px}' +
+    '.xmas-dock .xc-u strong{font-size:1rem;font-variant-numeric:tabular-nums;line-height:1.1}.xmas-dock .xc-u small{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;opacity:.8}' +
+    '.xmas-dock .xc-go{background:var(--terra,#B6492B);color:#fff;font-weight:700;padding:9px 14px;border-radius:999px;white-space:nowrap}' +
+    '.xmas-dock .xd-x{background:none;border:0;color:#fff;opacity:.7;font-size:1.3rem;width:30px;height:30px;border-radius:50%;cursor:pointer;line-height:1}.xmas-dock .xd-x:hover{opacity:1;background:rgba(255,255,255,.12)}' +
+    '.xmas-dock .xd-hat{position:absolute;left:-14px;top:-20px;width:44px;height:30px;transform:rotate(-24deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}' +
+    '.xmas-dock-on .site-footer{padding-bottom:110px}' +
+    '@media (max-width:600px){.xmas-dock{bottom:12px;padding:7px 6px 7px 12px;border-radius:16px}.xmas-dock .xd-long{display:none}.xmas-dock .xd-main{gap:7px;font-size:.8rem}.xmas-dock .xc-u{min-width:30px;padding:3px 4px}.xmas-dock .xc-u strong{font-size:.85rem}.xmas-dock .xc-u small{font-size:.5rem}.xmas-dock .xc-go{padding:8px 10px;font-size:.8rem}.xmas-dock .xd-x{width:24px}.xmas-dock .xd-hat{left:-10px;top:-16px;width:34px;height:24px}}' +
     '@media (max-width:600px){.xmas-cd{font-size:.86rem;padding:9px 12px}.xmas-cd .xc-u{min-width:38px}.xmas-cd .xc-u strong{font-size:1rem}}';
   document.head.appendChild(css);
 
@@ -83,26 +95,78 @@
   }
 
   // ---------- countdown fine early bird (home e pagina Marocco) ----------
+  // Nell'hero c'è il box grande; quando lo superi scorrendo, "vola" in basso e resta attaccato al fondo.
   var path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
   if (hero && (path === '/' || path === '/index' || path === '/marocco')) {
+    var bfBar = document.getElementById('bf-float'); if (bfBar) bfBar.remove();
+    var href = path === '/marocco' ? '#date' : '/marocco#date';
+    var UNITS = '<span class="xc-time"><span class="xc-u"><strong data-u="d">0</strong><small>giorni</small></span><span class="xc-u"><strong data-u="h">00</strong><small>ore</small></span><span class="xc-u"><strong data-u="m">00</strong><small>min</small></span><span class="xc-u"><strong data-u="s">00</strong><small>sec</small></span></span>';
     var wrap = hero.querySelector('.wrap');
     var a = document.createElement('a');
     a.className = 'xmas-cd';
-    a.href = path === '/marocco' ? '#date' : '/marocco#date';
-    a.innerHTML = '<span class="xc-label">🎄 Early bird Desert Way: <b>1.250 €</b> invece di 1.400 €, scade tra</span>' +
-      '<span class="xc-time"><span class="xc-u"><strong data-u="d">0</strong><small>giorni</small></span><span class="xc-u"><strong data-u="h">00</strong><small>ore</small></span><span class="xc-u"><strong data-u="m">00</strong><small>min</small></span><span class="xc-u"><strong data-u="s">00</strong><small>sec</small></span></span>' +
-      '<span class="xc-go">Prenota →</span>';
+    a.href = href;
+    a.innerHTML = '<span class="xc-label">🎄 Early bird Desert Way: <b>1.250 €</b> invece di 1.400 €, scade tra</span>' + UNITS + '<span class="xc-go">Prenota →</span>';
     if (wrap) wrap.insertBefore(a, wrap.firstChild);
-    var el = {}; ['d', 'h', 'm', 's'].forEach(function (k) { el[k] = a.querySelector('[data-u="' + k + '"]'); });
+
+    var dock = document.createElement('div');
+    dock.className = 'xmas-dock';
+    dock.hidden = true;
+    dock.innerHTML = '<svg class="xd-hat" viewBox="0 -16 46 30" aria-hidden="true"><path d="M11 9 C13 -2 24 -9 36 -11 C33 -6 34 0 35 9 Z" fill="#C8262B"/><circle cx="37" cy="-11" r="4.6" fill="#fff"/><rect x="8" y="6.5" width="30" height="7.5" rx="3.75" fill="#fff"/></svg>' +
+      '<a class="xd-main" href="' + href + '"><span class="xc-label"><span class="xd-long">Early bird Desert Way: </span><b>1.250 €</b><span class="xd-long"> invece di 1.400 €</span>, scade tra</span>' + UNITS + '<span class="xc-go">Prenota →</span></a>' +
+      '<button type="button" class="xd-x" aria-label="Chiudi">×</button>';
+    document.body.appendChild(dock);
+
+    var closed = false; try { closed = sessionStorage.getItem('xmasDock') === 'x'; } catch (e) {}
+    var shown = false, anim = null;
+    var ease = 'cubic-bezier(.2,.8,.2,1)';
+    function placeAboveTripBar() {
+      var tb = document.getElementById('trip-bar');
+      dock.style.bottom = (tb && !tb.hidden) ? (tb.offsetHeight + 28) + 'px' : '';
+    }
+    function showDock() {
+      if (shown || closed) return; shown = true;
+      dock.hidden = false; placeAboveTripBar();
+      document.documentElement.classList.add('xmas-dock-on');
+      var f = a.getBoundingClientRect(), l = dock.getBoundingClientRect();
+      if (anim) anim.cancel();
+      if (dock.animate && !reduce) {
+        var dx = (f.left + f.width / 2) - (l.left + l.width / 2), dy = (f.top + f.height / 2) - (l.top + l.height / 2), sc = f.width / l.width;
+        anim = dock.animate([
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0.4 },
+          { transform: 'translate(0,0) scale(1.06)', opacity: 1, offset: 0.8 },
+          { transform: 'translate(0,0) scale(1)', opacity: 1 }
+        ], { duration: 700, easing: ease });
+      }
+    }
+    function hideDock() {
+      if (!shown) return; shown = false;
+      document.documentElement.classList.remove('xmas-dock-on');
+      if (anim) anim.cancel();
+      if (dock.animate && !reduce) {
+        anim = dock.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(160%)', opacity: 0 }], { duration: 350, easing: 'ease-in' });
+        anim.onfinish = function () { if (!shown) dock.hidden = true; };
+      } else dock.hidden = true;
+    }
+    function check() {
+      var r = a.getBoundingClientRect();
+      if (r.bottom < 70) showDock(); else hideDock();
+      if (shown) placeAboveTripBar();
+    }
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    check();
+    dock.querySelector('.xd-x').addEventListener('click', function () {
+      closed = true; try { sessionStorage.setItem('xmasDock', 'x'); } catch (e) {}
+      hideDock();
+    });
+
+    var els = document.querySelectorAll('[data-u]');
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
     function upd() {
       var t = Math.max(0, END - Date.now());
-      if (t === 0) { a.remove(); return; }
-      var s = Math.floor(t / 1000);
-      el.d.textContent = Math.floor(s / 86400);
-      el.h.textContent = pad(Math.floor(s % 86400 / 3600));
-      el.m.textContent = pad(Math.floor(s % 3600 / 60));
-      el.s.textContent = pad(s % 60);
+      if (t === 0) { a.remove(); dock.remove(); document.documentElement.classList.remove('xmas-dock-on'); return; }
+      var s = Math.floor(t / 1000), v = { d: Math.floor(s / 86400), h: pad(Math.floor(s % 86400 / 3600)), m: pad(Math.floor(s % 3600 / 60)), s: pad(s % 60) };
+      for (var i = 0; i < els.length; i++) els[i].textContent = v[els[i].getAttribute('data-u')];
       setTimeout(upd, 1000 - (Date.now() % 1000));
     }
     upd();
