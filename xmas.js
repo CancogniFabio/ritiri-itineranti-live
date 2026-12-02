@@ -29,9 +29,9 @@
     '.xmas-dock .xc-u strong{font-size:1rem;font-variant-numeric:tabular-nums;line-height:1.1}.xmas-dock .xc-u small{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;opacity:.8}' +
     '.xmas-dock .xc-go{background:var(--terra,#B6492B);color:#fff;font-weight:700;padding:9px 14px;border-radius:999px;white-space:nowrap}' +
     '.xmas-dock .xd-x{background:none;border:0;color:#fff;opacity:.7;font-size:1.3rem;width:30px;height:30px;border-radius:50%;cursor:pointer;line-height:1}.xmas-dock .xd-x:hover{opacity:1;background:rgba(255,255,255,.12)}' +
-    '.xmas-dock .xd-hat{position:absolute;left:-14px;top:-20px;width:44px;height:30px;transform:scaleX(-1) rotate(-24deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}' +
+    '.xmas-dock .xd-hat{position:absolute;left:-10px;top:-19px;width:50px;height:34px;z-index:2;transform:scaleX(-1) rotate(-22deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}' +
     '.xmas-dock-on .site-footer{padding-bottom:110px}' +
-    '@media (max-width:600px){.xmas-dock{bottom:12px;padding:7px 6px 7px 12px;border-radius:16px}.xmas-dock .xd-long{display:none}.xmas-dock .xd-main{gap:7px;font-size:.8rem}.xmas-dock .xc-u{min-width:30px;padding:3px 4px}.xmas-dock .xc-u strong{font-size:.85rem}.xmas-dock .xc-u small{font-size:.5rem}.xmas-dock .xc-go{padding:8px 10px;font-size:.8rem}.xmas-dock .xd-x{width:24px}.xmas-dock .xd-hat{left:-10px;top:-16px;width:34px;height:24px}}' +
+    '@media (max-width:600px){.xmas-dock{bottom:12px;padding:7px 6px 7px 22px;border-radius:16px}.xmas-dock .xd-long{display:none}.xmas-dock .xd-main{gap:7px;font-size:.8rem}.xmas-dock .xc-u{min-width:30px;padding:3px 4px}.xmas-dock .xc-u strong{font-size:.85rem}.xmas-dock .xc-u small{font-size:.5rem}.xmas-dock .xc-go{padding:8px 10px;font-size:.8rem}.xmas-dock .xd-x{width:24px}.xmas-dock .xd-hat{left:-8px;top:-14px;width:38px;height:26px}}' +
     '@media (max-width:600px){.xmas-cd{font-size:.86rem;padding:9px 12px}.xmas-cd .xc-u{min-width:38px}.xmas-cd .xc-u strong{font-size:1rem}}';
   document.head.appendChild(css);
 
@@ -60,27 +60,54 @@
     c.className = 'xmas-snow';
     c.setAttribute('aria-hidden', 'true');
     document.body.appendChild(c);
-    var ctx = c.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [], running = false, raf = 0;
+    var ctx = c.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [], running = false, raf = 0, snowCap = 0;
     function size() {
       W = window.innerWidth; H = window.innerHeight;
       c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(Math.min(90, Math.max(28, W / 16)));
+      var n = Math.round(Math.min(110, Math.max(40, W / 13)));
       while (flakes.length < n) flakes.push(make(true));
       flakes.length = n;
     }
     function make(anywhere) {
-      return { x: Math.random() * W, y: anywhere ? Math.random() * H : -10, r: 1.1 + Math.random() * 2.5, s: 0.35 + Math.random() * 0.85, w: Math.random() * Math.PI * 2, a: 0.55 + Math.random() * 0.45 };
+      var dk = window.__xmasDock, x = Math.random() * W;
+      if (dk && !dk.hidden && Math.random() < 0.4) { var r = dk.getBoundingClientRect(); x = r.left + 14 + Math.random() * Math.max(10, r.width - 28); }
+      return { x: x, y: anywhere ? Math.random() * H : -10, r: 1.1 + Math.random() * 2.5, s: 0.35 + Math.random() * 0.85, w: Math.random() * Math.PI * 2, a: 0.55 + Math.random() * 0.45 };
     }
     function tick() {
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(35,32,59,.45)'; ctx.shadowBlur = 3;
+      var d = window.__xmasDock && !window.__xmasDock.hidden ? window.__xmasDock.getBoundingClientRect() : null;
+      var stuckN = 0;
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
+        if (f.stuck) {
+          // fiocco posato sopra la barra: resta qualche secondo, poi si scioglie
+          f.stuck++;
+          if (!d || f.stuck > f.life) { flakes[i] = make(false); continue; }
+          f.x = d.left + f.dx; f.y = d.top - f.r * 0.5 - f.lift;
+          ctx.globalAlpha = f.a * Math.min(1, (f.life - f.stuck) / 60);
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+          stuckN++; continue;
+        }
         f.y += f.s; f.w += 0.012; f.x += Math.sin(f.w) * 0.35;
+        if (d && stuckN < 90 && f.x > d.left + 14 && f.x < d.right - 14 && f.y + f.r >= d.top - 2 && f.y < d.top + 6) {
+          f.stuck = 1; f.dx = f.x - d.left; f.lift = Math.random() * Math.min(5, stuckN / 12); f.life = 600 + Math.random() * 600; f.r = Math.max(f.r, 2.2); continue;
+        }
         if (f.y > H + 10) { flakes[i] = make(false); continue; }
         ctx.globalAlpha = f.a;
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
       }
+      if (d) {
+        // strato di neve che si forma sulla barra mentre i fiocchi si posano
+        snowCap += (Math.min(1, stuckN / 40) - snowCap) * 0.02;
+        if (snowCap > 0.02) {
+          var hh = 2 + snowCap * 3, x0 = d.left + 16, ww = d.width - 32, y0 = d.top - hh + 1;
+          ctx.globalAlpha = Math.min(0.95, snowCap + 0.1);
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x0, y0, ww, hh + 1, hh); else ctx.rect(x0, y0, ww, hh + 1);
+          ctx.fill();
+        }
+      } else snowCap = 0;
       ctx.globalAlpha = 1;
       if (running) raf = requestAnimationFrame(tick);
     }
@@ -111,7 +138,7 @@
     dock.innerHTML = '<svg class="xd-hat" viewBox="0 -16 46 30" aria-hidden="true"><path d="M11 9 C13 -2 24 -9 36 -11 C33 -6 34 0 35 9 Z" fill="#C8262B"/><circle cx="37" cy="-11" r="4.6" fill="#fff"/><rect x="8" y="6.5" width="30" height="7.5" rx="3.75" fill="#fff"/></svg>' +
       '<a class="xd-main" href="' + href + '"><span class="xc-label"><span class="xd-long">Early bird Desert Way: </span><b>1.250 €</b><span class="xd-long"> invece di 1.400 €</span>, scade tra</span>' + UNITS + '<span class="xc-go">Prenota →</span></a>' +
       '<button type="button" class="xd-x" aria-label="Chiudi">×</button>';
-    document.body.appendChild(dock);
+    document.body.appendChild(dock); window.__xmasDock = dock;
 
     var closed = false; try { closed = sessionStorage.getItem('xmasDock') === 'x'; } catch (e) {}
     var shown = false, anim = null;
