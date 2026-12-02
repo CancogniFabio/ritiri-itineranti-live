@@ -10,7 +10,11 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.xmas-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30}' +
+    '.xmas-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}' +
+    '.photo-hero .wrap{z-index:2}' +
+    '.xd-snowbox{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}' +
+    '.xd-snowbox canvas{position:absolute;inset:0;width:100%;height:100%}' +
+    '.xmas-dock .xd-main,.xmas-dock .xd-x{position:relative;z-index:1}' +
     '.xmas-cd{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:rgba(24,21,42,.55);border:1px solid rgba(255,253,248,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border-radius:18px;padding:10px 16px;margin:0 0 22px;text-decoration:none;font-size:.95rem;line-height:1.3}' +
     '.xmas-cd:hover{border-color:rgba(255,253,248,.6)}' +
     '.xmas-cd .xc-label{font-weight:700}' +
@@ -29,9 +33,9 @@
     '.xmas-dock .xc-u strong{font-size:1rem;font-variant-numeric:tabular-nums;line-height:1.1}.xmas-dock .xc-u small{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;opacity:.8}' +
     '.xmas-dock .xc-go{background:var(--terra,#B6492B);color:#fff;font-weight:700;padding:9px 14px;border-radius:999px;white-space:nowrap}' +
     '.xmas-dock .xd-x{background:none;border:0;color:#fff;opacity:.7;font-size:1.3rem;width:30px;height:30px;border-radius:50%;cursor:pointer;line-height:1}.xmas-dock .xd-x:hover{opacity:1;background:rgba(255,255,255,.12)}' +
-    '.xmas-dock .xd-hat{position:absolute;left:-10px;top:-19px;width:50px;height:34px;z-index:2;transform:scaleX(-1) rotate(-22deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}' +
+    '.xmas-dock .xd-hat{position:absolute;left:-24px;top:-13px;width:50px;height:34px;z-index:2;transform:rotate(-40deg) scaleX(-1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}' +
     '.xmas-dock-on .site-footer{padding-bottom:110px}' +
-    '@media (max-width:600px){.xmas-dock{bottom:12px;padding:7px 6px 7px 22px;border-radius:16px}.xmas-dock .xd-long{display:none}.xmas-dock .xd-main{gap:7px;font-size:.8rem}.xmas-dock .xc-u{min-width:30px;padding:3px 4px}.xmas-dock .xc-u strong{font-size:.85rem}.xmas-dock .xc-u small{font-size:.5rem}.xmas-dock .xc-go{padding:8px 10px;font-size:.8rem}.xmas-dock .xd-x{width:24px}.xmas-dock .xd-hat{left:-8px;top:-14px;width:38px;height:26px}}' +
+    '@media (max-width:600px){.xmas-dock{bottom:12px;padding:7px 6px 7px 22px;border-radius:16px}.xmas-dock .xd-long{display:none}.xmas-dock .xd-main{gap:7px;font-size:.8rem}.xmas-dock .xc-u{min-width:30px;padding:3px 4px}.xmas-dock .xc-u strong{font-size:.85rem}.xmas-dock .xc-u small{font-size:.5rem}.xmas-dock .xc-go{padding:8px 10px;font-size:.8rem}.xmas-dock .xd-x{width:24px}.xmas-dock .xd-hat{left:-18px;top:-10px;width:38px;height:26px}}' +
     '@media (max-width:600px){.xmas-cd{font-size:.86rem;padding:9px 12px}.xmas-cd .xc-u{min-width:38px}.xmas-cd .xc-u strong{font-size:1rem}}';
   document.head.appendChild(css);
 
@@ -52,70 +56,54 @@
     svg.style.overflow = 'visible';
   });
 
-  // ---------- neve su tutta la pagina (strato fisso sopra i contenuti, non blocca i clic) ----------
+  // ---------- neve: nell'hero in alto e dentro la barra early bird in basso ----------
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hero = document.querySelector('.photo-hero');
-  if (!reduce) {
+  // Crea una nevicata dentro un contenitore (canvas che lo riempie). opts.count(w) = quanti fiocchi.
+  function snowIn(box, cls, opts) {
     var c = document.createElement('canvas');
-    c.className = 'xmas-snow';
+    c.className = cls;
     c.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(c);
-    var ctx = c.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [], running = false, raf = 0, snowCap = 0;
-    function size() {
-      W = window.innerWidth; H = window.innerHeight;
-      c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(Math.min(110, Math.max(40, W / 13)));
-      while (flakes.length < n) flakes.push(make(true));
-      flakes.length = n;
-    }
+    if (opts.before) box.insertBefore(c, opts.before); else box.appendChild(c);
+    var ctx = c.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [], running = false, raf = 0;
     function make(anywhere) {
-      var dk = window.__xmasDock, x = Math.random() * W;
-      if (dk && !dk.hidden && Math.random() < 0.4) { var r = dk.getBoundingClientRect(); x = r.left + 14 + Math.random() * Math.max(10, r.width - 28); }
-      return { x: x, y: anywhere ? Math.random() * H : -10, r: 1.1 + Math.random() * 2.5, s: 0.35 + Math.random() * 0.85, w: Math.random() * Math.PI * 2, a: 0.55 + Math.random() * 0.45 };
+      return { x: Math.random() * W, y: anywhere ? Math.random() * H : -6, r: opts.rMin + Math.random() * opts.rVar, s: opts.sMin + Math.random() * opts.sVar, w: Math.random() * Math.PI * 2, a: 0.45 + Math.random() * 0.5 };
+    }
+    function size() {
+      W = box.clientWidth; H = box.clientHeight;
+      if (!W || !H) return;
+      c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = opts.count(W);
+      flakes = []; while (flakes.length < n) flakes.push(make(true));
     }
     function tick() {
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(35,32,59,.45)'; ctx.shadowBlur = 3;
-      var d = window.__xmasDock && !window.__xmasDock.hidden ? window.__xmasDock.getBoundingClientRect() : null;
-      var stuckN = 0;
+      ctx.fillStyle = '#fff';
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
-        if (f.stuck) {
-          // fiocco posato sopra la barra: resta qualche secondo, poi si scioglie
-          f.stuck++;
-          if (!d || f.stuck > f.life) { flakes[i] = make(false); continue; }
-          f.x = d.left + f.dx; f.y = d.top - f.r * 0.5 - f.lift;
-          ctx.globalAlpha = f.a * Math.min(1, (f.life - f.stuck) / 60);
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-          stuckN++; continue;
-        }
-        f.y += f.s; f.w += 0.012; f.x += Math.sin(f.w) * 0.35;
-        if (d && stuckN < 90 && f.x > d.left + 14 && f.x < d.right - 14 && f.y + f.r >= d.top - 2 && f.y < d.top + 6) {
-          f.stuck = 1; f.dx = f.x - d.left; f.lift = Math.random() * Math.min(5, stuckN / 12); f.life = 600 + Math.random() * 600; f.r = Math.max(f.r, 2.2); continue;
-        }
-        if (f.y > H + 10) { flakes[i] = make(false); continue; }
+        f.y += f.s; f.w += 0.012; f.x += Math.sin(f.w) * 0.3;
+        if (f.y > H + 6) { flakes[i] = make(false); continue; }
         ctx.globalAlpha = f.a;
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
       }
-      if (d) {
-        // strato di neve che si forma sulla barra mentre i fiocchi si posano
-        snowCap += (Math.min(1, stuckN / 40) - snowCap) * 0.02;
-        if (snowCap > 0.02) {
-          var hh = 2 + snowCap * 3, x0 = d.left + 16, ww = d.width - 32, y0 = d.top - hh + 1;
-          ctx.globalAlpha = Math.min(0.95, snowCap + 0.1);
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(x0, y0, ww, hh + 1, hh); else ctx.rect(x0, y0, ww, hh + 1);
-          ctx.fill();
-        }
-      } else snowCap = 0;
       ctx.globalAlpha = 1;
       if (running) raf = requestAnimationFrame(tick);
     }
-    function start() { if (!running) { running = true; raf = requestAnimationFrame(tick); } }
-    function stop() { running = false; cancelAnimationFrame(raf); }
-    size(); window.addEventListener('resize', size);
-    start();
-    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+    var api = {
+      start: function () { if (!running) { size(); running = true; raf = requestAnimationFrame(tick); } },
+      stop: function () { running = false; cancelAnimationFrame(raf); }
+    };
+    window.addEventListener('resize', function () { if (running) size(); });
+    document.addEventListener('visibilitychange', function () { document.hidden ? api.stop() : (opts.active() && api.start()); });
+    return api;
+  }
+  if (hero && !reduce) {
+    var bg = hero.querySelector('.bg');
+    var heroSnow = snowIn(hero, 'xmas-snow', { before: bg ? bg.nextSibling : null, rMin: 1, rVar: 2.6, sMin: 0.35, sVar: 0.9, count: function (w) { return Math.round(Math.min(110, Math.max(35, w / 14))); }, active: function () { return heroVisible; } });
+    var heroVisible = true;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; heroVisible ? heroSnow.start() : heroSnow.stop(); }).observe(hero);
+    } else heroSnow.start();
   }
 
   // ---------- countdown fine early bird (home e pagina Marocco) ----------
@@ -135,10 +123,11 @@
     var dock = document.createElement('div');
     dock.className = 'xmas-dock';
     dock.hidden = true;
-    dock.innerHTML = '<svg class="xd-hat" viewBox="0 -16 46 30" aria-hidden="true"><path d="M11 9 C13 -2 24 -9 36 -11 C33 -6 34 0 35 9 Z" fill="#C8262B"/><circle cx="37" cy="-11" r="4.6" fill="#fff"/><rect x="8" y="6.5" width="30" height="7.5" rx="3.75" fill="#fff"/></svg>' +
+    dock.innerHTML = '<span class="xd-snowbox"></span><svg class="xd-hat" viewBox="0 -16 46 30" aria-hidden="true"><path d="M11 9 C13 -2 24 -9 36 -11 C33 -6 34 0 35 9 Z" fill="#C8262B"/><circle cx="37" cy="-11" r="4.6" fill="#fff"/><rect x="8" y="6.5" width="30" height="7.5" rx="3.75" fill="#fff"/></svg>' +
       '<a class="xd-main" href="' + href + '"><span class="xc-label"><span class="xd-long">Early bird Desert Way: </span><b>1.250 €</b><span class="xd-long"> invece di 1.400 €</span>, scade tra</span>' + UNITS + '<span class="xc-go">Prenota →</span></a>' +
       '<button type="button" class="xd-x" aria-label="Chiudi">×</button>';
-    document.body.appendChild(dock); window.__xmasDock = dock;
+    document.body.appendChild(dock);
+    var dockSnow = reduce ? null : snowIn(dock.querySelector('.xd-snowbox'), 'xd-snow', { rMin: 0.8, rVar: 1.6, sMin: 0.2, sVar: 0.35, count: function (w) { return Math.round(Math.max(14, w / 22)); }, active: function () { return shown; } });
 
     var closed = false; try { closed = sessionStorage.getItem('xmasDock') === 'x'; } catch (e) {}
     var shown = false, anim = null;
@@ -151,6 +140,7 @@
       if (shown || closed) return; shown = true;
       dock.hidden = false; placeAboveTripBar();
       document.documentElement.classList.add('xmas-dock-on');
+      if (dockSnow) dockSnow.start();
       var f = a.getBoundingClientRect(), l = dock.getBoundingClientRect();
       if (anim) anim.cancel();
       if (dock.animate && !reduce) {
@@ -168,8 +158,8 @@
       if (anim) anim.cancel();
       if (dock.animate && !reduce) {
         anim = dock.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(160%)', opacity: 0 }], { duration: 350, easing: 'ease-in' });
-        anim.onfinish = function () { if (!shown) dock.hidden = true; };
-      } else dock.hidden = true;
+        anim.onfinish = function () { if (!shown) { dock.hidden = true; if (dockSnow) dockSnow.stop(); } };
+      } else { dock.hidden = true; if (dockSnow) dockSnow.stop(); }
     }
     function check() {
       var r = a.getBoundingClientRect();
