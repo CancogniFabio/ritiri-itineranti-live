@@ -10,8 +10,7 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '.xmas-snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}' +
-    '.photo-hero .wrap{z-index:2}' +
+    '.xmas-snow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30}' +
     '.xmas-cd{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:rgba(24,21,42,.55);border:1px solid rgba(255,253,248,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border-radius:18px;padding:10px 16px;margin:0 0 22px;text-decoration:none;font-size:.95rem;line-height:1.3}' +
     '.xmas-cd:hover{border-color:rgba(255,253,248,.6)}' +
     '.xmas-cd .xc-label{font-weight:700}' +
@@ -30,7 +29,7 @@
     '.xmas-dock .xc-u strong{font-size:1rem;font-variant-numeric:tabular-nums;line-height:1.1}.xmas-dock .xc-u small{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;opacity:.8}' +
     '.xmas-dock .xc-go{background:var(--terra,#B6492B);color:#fff;font-weight:700;padding:9px 14px;border-radius:999px;white-space:nowrap}' +
     '.xmas-dock .xd-x{background:none;border:0;color:#fff;opacity:.7;font-size:1.3rem;width:30px;height:30px;border-radius:50%;cursor:pointer;line-height:1}.xmas-dock .xd-x:hover{opacity:1;background:rgba(255,255,255,.12)}' +
-    '.xmas-dock .xd-hat{position:absolute;left:-14px;top:-20px;width:44px;height:30px;transform:rotate(-24deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}' +
+    '.xmas-dock .xd-hat{position:absolute;left:-14px;top:-20px;width:44px;height:30px;transform:scaleX(-1) rotate(-24deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}' +
     '.xmas-dock-on .site-footer{padding-bottom:110px}' +
     '@media (max-width:600px){.xmas-dock{bottom:12px;padding:7px 6px 7px 12px;border-radius:16px}.xmas-dock .xd-long{display:none}.xmas-dock .xd-main{gap:7px;font-size:.8rem}.xmas-dock .xc-u{min-width:30px;padding:3px 4px}.xmas-dock .xc-u strong{font-size:.85rem}.xmas-dock .xc-u small{font-size:.5rem}.xmas-dock .xc-go{padding:8px 10px;font-size:.8rem}.xmas-dock .xd-x{width:24px}.xmas-dock .xd-hat{left:-10px;top:-16px;width:34px;height:24px}}' +
     '@media (max-width:600px){.xmas-cd{font-size:.86rem;padding:9px 12px}.xmas-cd .xc-u{min-width:38px}.xmas-cd .xc-u strong{font-size:1rem}}';
@@ -53,34 +52,34 @@
     svg.style.overflow = 'visible';
   });
 
-  // ---------- neve nell'hero ----------
+  // ---------- neve su tutta la pagina (strato fisso sopra i contenuti, non blocca i clic) ----------
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hero = document.querySelector('.photo-hero');
-  if (hero && !reduce) {
+  if (!reduce) {
     var c = document.createElement('canvas');
     c.className = 'xmas-snow';
     c.setAttribute('aria-hidden', 'true');
-    var bg = hero.querySelector('.bg');
-    if (bg && bg.nextSibling) hero.insertBefore(c, bg.nextSibling); else hero.appendChild(c);
+    document.body.appendChild(c);
     var ctx = c.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), flakes = [], running = false, raf = 0;
     function size() {
-      W = hero.clientWidth; H = hero.clientHeight;
+      W = window.innerWidth; H = window.innerHeight;
       c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(Math.min(110, Math.max(35, W / 14)));
+      var n = Math.round(Math.min(90, Math.max(28, W / 16)));
       while (flakes.length < n) flakes.push(make(true));
       flakes.length = n;
     }
     function make(anywhere) {
-      return { x: Math.random() * W, y: anywhere ? Math.random() * H : -10, r: 1 + Math.random() * 2.6, s: 0.35 + Math.random() * 0.9, w: Math.random() * Math.PI * 2, a: 0.45 + Math.random() * 0.5 };
+      return { x: Math.random() * W, y: anywhere ? Math.random() * H : -10, r: 1.1 + Math.random() * 2.5, s: 0.35 + Math.random() * 0.85, w: Math.random() * Math.PI * 2, a: 0.55 + Math.random() * 0.45 };
     }
     function tick() {
       ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(35,32,59,.45)'; ctx.shadowBlur = 3;
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
         f.y += f.s; f.w += 0.012; f.x += Math.sin(f.w) * 0.35;
         if (f.y > H + 10) { flakes[i] = make(false); continue; }
         ctx.globalAlpha = f.a;
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
       if (running) raf = requestAnimationFrame(tick);
@@ -88,9 +87,7 @@
     function start() { if (!running) { running = true; raf = requestAnimationFrame(tick); } }
     function stop() { running = false; cancelAnimationFrame(raf); }
     size(); window.addEventListener('resize', size);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (e) { e[0].isIntersecting ? start() : stop(); }).observe(hero);
-    } else start();
+    start();
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
   }
 
@@ -135,7 +132,7 @@
           { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0.4 },
           { transform: 'translate(0,0) scale(1.06)', opacity: 1, offset: 0.8 },
           { transform: 'translate(0,0) scale(1)', opacity: 1 }
-        ], { duration: 700, easing: ease });
+        ], { duration: 1200, easing: ease });
       }
     }
     function hideDock() {
