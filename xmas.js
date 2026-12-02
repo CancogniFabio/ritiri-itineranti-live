@@ -33,9 +33,9 @@
     '.xmas-dock .xc-u strong{font-size:1rem;font-variant-numeric:tabular-nums;line-height:1.1}.xmas-dock .xc-u small{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;opacity:.8}' +
     '.xmas-dock .xc-go{background:var(--terra,#B6492B);color:#fff;font-weight:700;padding:9px 14px;border-radius:999px;white-space:nowrap}' +
     '.xmas-dock .xd-x{background:none;border:0;color:#fff;opacity:.7;font-size:1.3rem;width:30px;height:30px;border-radius:50%;cursor:pointer;line-height:1}.xmas-dock .xd-x:hover{opacity:1;background:rgba(255,255,255,.12)}' +
-    '.xmas-dock .xd-hat{position:absolute;left:-24px;top:-13px;width:50px;height:34px;z-index:2;transform:rotate(-40deg) scaleX(-1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}' +
+    '.xmas-dock .xd-hat{position:absolute;left:-22px;top:-17px;width:50px;height:34px;z-index:2;transform:rotate(-40deg) scaleX(-1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}' +
     '.xmas-dock-on .site-footer{padding-bottom:110px}' +
-    '@media (max-width:600px){.xmas-dock{bottom:12px;padding:7px 6px 7px 22px;border-radius:16px}.xmas-dock .xd-long{display:none}.xmas-dock .xd-main{gap:7px;font-size:.8rem}.xmas-dock .xc-u{min-width:30px;padding:3px 4px}.xmas-dock .xc-u strong{font-size:.85rem}.xmas-dock .xc-u small{font-size:.5rem}.xmas-dock .xc-go{padding:8px 10px;font-size:.8rem}.xmas-dock .xd-x{width:24px}.xmas-dock .xd-hat{left:-18px;top:-10px;width:38px;height:26px}}' +
+    '@media (max-width:600px){.xmas-dock{bottom:12px;padding:7px 6px 7px 22px;border-radius:16px}.xmas-dock .xd-long{display:none}.xmas-dock .xd-main{gap:7px;font-size:.8rem}.xmas-dock .xc-u{min-width:30px;padding:3px 4px}.xmas-dock .xc-u strong{font-size:.85rem}.xmas-dock .xc-u small{font-size:.5rem}.xmas-dock .xc-go{padding:8px 10px;font-size:.8rem}.xmas-dock .xd-x{width:24px}.xmas-dock .xd-hat{left:-16px;top:-13px;width:38px;height:26px}}' +
     '@media (max-width:600px){.xmas-cd{font-size:.86rem;padding:9px 12px}.xmas-cd .xc-u{min-width:38px}.xmas-cd .xc-u strong{font-size:1rem}}';
   document.head.appendChild(css);
 
