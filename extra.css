@@ -9,7 +9,7 @@
 @media (max-width:1100px) and (min-width:861px){.nav{gap:14px}.nav a{font-size:.9rem}}
 
 /* ---------- home hero search ---------- */
-.home-hero{min-height:min(92vh,860px)}
+.home-hero{min-height:auto;padding:0}.home-hero .wrap{padding-top:72px;padding-bottom:80px}
 .search{margin-top:32px;display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;background:rgba(255,253,248,.97);border-radius:22px;padding:12px;max-width:980px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .search label{display:flex;flex-direction:column;gap:2px;padding:8px 14px;border-radius:14px;color:var(--ink);font-weight:700;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
 .search label:hover{background:#F6EEDD}
@@ -660,7 +660,7 @@ h1,h2,h3{overflow-wrap:break-word}
   .how.scroll-row{margin-top:24px}
   .how.scroll-row .how-step{padding:22px}
   .home-hero{min-height:auto}
-  .home-hero .wrap{padding-top:100px;padding-bottom:44px}
+  .home-hero .wrap{padding-top:48px;padding-bottom:44px}
   .mani-grid.scroll-row>div{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px}
   .mani-grid.scroll-row{margin-top:20px}
 }
