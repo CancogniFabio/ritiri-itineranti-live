@@ -57,7 +57,7 @@ function ri_prenotazione($email, $TO) {
     $k = clean($_POST['viaggio'] ?? 'marocco', 30); $t = $trips[$k] ?? $trips['marocco'];
     $partenza = clean($_POST['partenza'] ?? '', 80);
     [$n, $cg] = ri_split_name();
-    $causale = 'Acconto ' . $t['nome'] . ' ' . $partenza . ' - ' . trim($n . ' ' . $cg);
+    $causale = 'Acconto Desert Way ' . $partenza . ' - ' . trim($n . ' ' . $cg) . ' / Rimborso hotel';
     if (!empty($c['iban'])) {
         $bank = '<table style="width:100%;background:#FBF4E9;border-radius:12px;padding:14px 18px;margin:6px 0 18px;font-size:15px;color:#23203B">'
             . '<tr><td style="padding:4px 0;color:#7a7286;width:120px">Importo</td><td><strong>' . $t['acconto'] . ' €</strong></td></tr>'
