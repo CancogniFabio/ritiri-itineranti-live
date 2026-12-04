@@ -1005,19 +1005,20 @@ button.btn{font-family:inherit}
 @media (max-width:600px){.trust{flex-direction:column;gap:10px}}
 .trust>div{border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
 
-/* Menu: Facilitatori con tendina */
-.nav-drop{position:relative}
-.nav-drop .caret{font-size:.7em;margin-left:2px}
+/* Menu: Facilitatori con tendina (si apre con la freccetta) */
+.nav-drop{position:relative;display:flex;align-items:center;gap:2px}
+.caret-btn{background:none;border:0;padding:6px;margin:0;font:inherit;font-size:.75rem;color:inherit;cursor:pointer;line-height:1;transition:transform .2s}
+.nav-drop.open .caret-btn{transform:rotate(180deg)}
 .nav-sub{position:absolute;top:100%;left:-14px;min-width:210px;padding:14px 0 0;display:none;z-index:70}
 .nav-sub::before{content:"";position:absolute;inset:8px 0 0;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 30px rgba(35,32,59,.12);z-index:-1}
 .nav-sub a{display:block;padding:10px 18px;white-space:nowrap}
-.nav-drop:hover .nav-sub,.nav-drop:focus-within .nav-sub{display:block}
+.nav-drop.open .nav-sub{display:block}
+@media (hover:hover) and (min-width:861px){.nav-drop:hover .nav-sub{display:block}}
 @media (max-width:860px){
-  .nav-drop .caret{display:none}
-  .nav-sub{display:block;position:static;padding:8px 0 0 14px;min-width:0}
+  .nav-drop{flex-wrap:wrap}
+  .nav-sub{position:static;padding:8px 0 0 14px;min-width:0;flex-basis:100%}
   .nav-sub::before{display:none}
-  .nav-sub a:first-child{display:none}
-  .nav-sub a{padding:4px 0;font-weight:500;font-size:.95rem}
+  .nav-sub a{padding:5px 0;font-weight:500;font-size:.95rem}
 }
 /* Viaggi: dati del viaggio come testo, senza pillole */
 .facts{gap:6px 28px}

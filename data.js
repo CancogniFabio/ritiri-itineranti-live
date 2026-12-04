@@ -320,3 +320,10 @@ document.addEventListener('click', function (e) {
   else if (h.indexOf('cal.com') > -1) label = 'Chiamata Cal.com';
   if (label) _paq.push(['trackEvent', 'CTA', label, location.pathname]);
 });
+
+// Menu: la freccetta accanto a Facilitatori apre e chiude la tendina
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.caret-btn');
+  [].forEach.call(document.querySelectorAll('.nav-drop.open'), function (n) { if (!b || n !== b.parentNode) { n.classList.remove('open'); n.querySelector('.caret-btn').setAttribute('aria-expanded', 'false'); } });
+  if (b) { var o = b.parentNode.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+});
