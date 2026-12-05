@@ -9,6 +9,9 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://ritiriitineranti.it/$1 [L,R=301]
 
+# Black Friday chiuso il 4/12/2026: la vecchia pagina porta alla prenotazione del Desert Way (aprile 2027)
+RewriteRule ^black-friday(\.html)?/?$ /prenota?p=ma-apr27 [R=302,L]
+
 # Indirizzi puliti senza .html
 # /pagina.html -> /pagina (redirect permanente), /index.html -> /
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
