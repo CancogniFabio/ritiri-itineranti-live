@@ -1008,8 +1008,11 @@ button.btn{font-family:inherit}
 
 /* Menu: Facilitatori con tendina (si apre con la freccetta) */
 .nav-drop{position:relative;display:flex;align-items:center;gap:2px}
-.caret-btn{background:none;border:0;padding:6px;margin:0;font:inherit;font-size:.75rem;color:inherit;cursor:pointer;line-height:1;transition:transform .2s}
-.nav-drop.open .caret-btn{transform:rotate(180deg)}
+.caret-btn{background:none;border:0;padding:6px 0;margin:0;font:inherit;font-weight:600;font-size:.98rem;color:inherit;cursor:pointer;line-height:1.2;display:inline-flex;align-items:center;gap:6px}
+.caret-btn:hover,.nav-drop.open .caret-btn{color:var(--accent)}
+.caret-btn .caret{display:inline-block;font-size:1.05rem;line-height:1;transition:transform .2s}
+.nav-drop.open .caret{transform:rotate(180deg)}
+@media (max-width:1100px) and (min-width:861px){.caret-btn{font-size:.9rem}}
 .nav-sub{position:absolute;top:100%;left:-14px;min-width:210px;padding:14px 0 0;display:none;z-index:70}
 .nav-sub::before{content:"";position:absolute;inset:8px 0 0;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 30px rgba(35,32,59,.12);z-index:-1}
 .nav-sub a{display:block;padding:10px 18px;white-space:nowrap}
