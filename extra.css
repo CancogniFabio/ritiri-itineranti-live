@@ -1048,3 +1048,5 @@ button.btn{font-family:inherit}
 .book-hero{padding-top:96px}
 .flow{margin-bottom:8px}
 @media (max-width:860px){.book-hero{padding-top:84px}}
+/* Home: guida all'impegno fisico subito sotto le destinazioni */
+#destinazioni + .intensita-mini{padding-top:0}
